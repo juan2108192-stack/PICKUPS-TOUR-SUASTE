@@ -1,41 +1,33 @@
-RECOGIDAS - PAQUETE PARA PUBLICAR (v1.0)
+RECOGIDAS v1.1 - PAQUETE CON NUBE (Firebase)
 
-CONTENIDO
-- index.html .............. la app
-- manifest.webmanifest .... nombre, colores e íconos para instalarla
-- sw.js ................... permite abrirla sin internet
-- icons/ .................. íconos 192, 512 y 512 adaptable
-- .nojekyll ............... archivo vacío (algunos hostings lo piden; no estorba)
+ARCHIVOS (subir todos a la raiz del repositorio de GitHub, con la carpeta icons):
+ index.html, panel.html, nube.js, firebase-config.js, sw.js, manifest.webmanifest, icons/
+ reglas_firestore.txt y LEEME.txt son de consulta (puedes subirlos o no).
 
-1) PUBLICAR (hosting gratuito de páginas estáticas)
-Opciones: Cloudflare Pages, GitHub Pages o Netlify. Todas permiten subir estos archivos
-y entregan una dirección con https. Los nombres de los botones pueden cambiar, así que
-sigue las instrucciones de su página. Lo importante:
-  a) Sube TODA la carpeta, con index.html en la raíz y la carpeta icons dentro.
-  b) Anota la dirección que te den (ejemplo: https://recogidas-xxxx.pages.dev).
-  c) Usa una dirección difícil de adivinar y compártela solo con tu equipo.
+1) SUBIR A GITHUB
+   Add file > Upload files, arrastra todo el contenido de la carpeta (no el zip).
+   Los archivos con el mismo nombre se reemplazan. Commit changes.
 
-2) PROBAR EN EL TELÉFONO (Chrome)
-  a) Abre la dirección. Debe cargar la pantalla Oficina/Operador/Ajustes.
-  b) Menú de Chrome (tres puntos) > Instalar app o Agregar a pantalla de inicio.
-  c) Abre la app desde el ícono. Toca SALIR en la pestaña Operador: Android debe
-     preguntar por el permiso de ubicación.
-  d) Apaga los datos o activa modo avión y vuelve a abrir la app: debe abrir igual.
-     (La primera vez necesita internet para guardarse en el teléfono.)
+2) ACTUALIZAR LAS REGLAS DE FIRESTORE (obligatorio)
+   Firebase > Firestore Database > Rules: borra lo que hay, pega el contenido de
+   reglas_firestore.txt y pulsa Publish. Esta version agrega la coleccion 'asignaciones'.
 
-3) ACTUALIZAR LA APP
-  Sube los archivos nuevos (cuando yo te los entregue). Los teléfonos reciben la versión
-  nueva al abrir la app: ciérrala por completo y ábrela dos veces. En el título
-  aparece la versión (v1.0) para comprobar cuál tienes.
+3) ACTUALIZAR LA APP EN LOS TELEFONOS
+   Cierra la app por completo y abrela dos veces. El titulo debe decir v1.1.
 
-4) IMPORTANTE
-  - Los datos (rutas, estados, fotos) quedan en cada teléfono, ligados a ESTA dirección.
-    Lo que se cargó en la versión de archivo local NO pasa a la versión publicada.
-  - Si cambias de dirección, cada teléfono empieza vacío.
-  - No borres los datos del navegador/app durante el piloto.
+4) USO
+   - Oficina: en la pestana Oficina aparece la tarjeta 'Nube'. Inicia sesion con la cuenta
+     de oficina. Al preparar rutas, las asignaciones se envian solas a la nube.
+     El boton 'ABRIR PANEL DE MONITOREO' abre panel.html.
+   - Operador: en la pestana Operador inicia sesion con su cuenta. Carga la ruta por el
+     codigo RUTA# como siempre. Cada cambio se envia a la nube; sin internet queda en cola.
+   - Panel: abre panel.html (por ejemplo en la computadora de la oficina) e inicia sesion
+     con la cuenta de oficina.
+   - Sin sesion todo sigue funcionando por WhatsApp como antes.
 
-5) CONVERTIR EN APK (opcional)
-  Con la dirección publicada, entra a pwabuilder.com, escribe la dirección y elige
-  Package for stores > Android. Activa 'Location delegation' y en 'Signing key' elige
-  'New'. Guarda signing.keystore y signing-key-info.txt. Sube assetlinks.json a
-  /.well-known/assetlinks.json de tu hosting.
+5) LIMITES
+   - La ubicacion en el panel es la ultima que el operador envio con SALIR o con
+     'Enviar mi ubicacion otra vez'. No es seguimiento continuo.
+   - Fotos y videos siguen yendo al grupo de WhatsApp (no se suben a la nube).
+   - Esperar y reasignar se hacen en la app de Oficina, no en el panel.
+   - El panel muestra las ultimas 10 horas por defecto (se puede cambiar a 6 o 24).

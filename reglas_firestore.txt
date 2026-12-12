@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function esOficina() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'oficina';
+    }
+    match /usuarios/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || esOficina());
+      allow write: if false;
+    }
+    match /rutas/{id} {
+      allow read: if esOficina() || (signedIn() && resource.data.opUid == request.auth.uid);
+      allow create: if signedIn() && (esOficina() || request.resource.data.opUid == request.auth.uid);
+      allow update: if signedIn()
+        && (esOficina() || resource.data.opUid == request.auth.uid)
+        && request.resource.data.opUid == resource.data.opUid;
+      allow delete: if false;
+    }
+    match /asignaciones/{id} {
+      allow read, create, update: if esOficina();
+      allow delete: if false;
+    }
+  }
+}

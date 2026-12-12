@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recogidas</title>
 <meta name="theme-color" content="#0b5cad"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="firebase-config.js"></script><script src="nube.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;font-size:18px;background:#eef3f8;color:#10243a}
 header{background:#0b5cad;color:#fff;padding:12px 16px;font-size:22px;font-weight:700}
@@ -9,7 +10,7 @@ nav button{flex:1;padding:16px 4px;font-size:17px;border:0;background:#fff;font-
 nav button.on{background:#0b5cad;color:#fff}
 main{padding:12px;max-width:700px;margin:auto}
 .card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
-button.b,label.b{display:block;width:100%;padding:16px;font-size:19px;font-weight:700;border:0;border-radius:12px;margin:6px 0;color:#fff;background:#0b5cad;text-align:center}
+button.b,label.b,a.b{display:block;width:100%;padding:16px;font-size:19px;font-weight:700;border:0;border-radius:12px;margin:6px 0;color:#fff;background:#0b5cad;text-align:center;text-decoration:none}
 button.g,label.g{background:#1a8f4c}button.o,label.o{background:#e8890c}button.r{background:#c62828}button.n,label.n{background:#777}
 textarea,input,select{width:100%;font-size:18px;padding:10px;border:2px solid #9ab;border-radius:8px;margin-top:6px}
 .y{background:#fff3a8;border:2px solid #d4b600}
@@ -26,7 +27,7 @@ textarea,input,select{width:100%;font-size:18px;padding:10px;border:2px solid #9
 pre{white-space:pre-wrap;word-break:break-all;background:#f3f6f9;border-radius:8px;padding:8px;font-size:14px;max-height:160px;overflow:auto;margin:6px 0}
 small{color:#456}
 </style></head><body>
-<header>🚐 Recogidas <small style="color:#cfe3f7;font-size:13px">v1.0 · piloto</small></header>
+<header>🚐 Recogidas <small style="color:#cfe3f7;font-size:13px">v1.1 · piloto</small></header>
 <nav><button id="t0" onclick="tab(0)">Oficina</button><button id="t1" onclick="tab(1)">Operador</button><button id="t2" onclick="tab(2)">Ajustes</button></nav>
 <main id="m"></main>
 <script>
@@ -37,7 +38,7 @@ ops:[{n:"Carlos",tel:""},{n:"Miguel",tel:""},{n:"Operador 3",tel:""},{n:"Operado
 clientes:[],sueltas:[],unidades:0,asign:{},envios:{},bajaron:{},reportes:{},avis:{},confOp:null,salida:null,pend:null,rutaId:"0",opNombre:"",rep:0,tab:0,vanSel:1};
 try{Object.assign(D,JSON.parse(localStorage.getItem("rec")||"{}"))}catch(e){}
 if(!D.envios)D.envios={};if(!D.avis)D.avis={};if(!D.zonaMapa)D.zonaMapa="Quintana Roo, México";if(!D.ops)D.ops=[{n:"Carlos",tel:""},{n:"Miguel",tel:""}];
-const save=()=>localStorage.setItem("rec",JSON.stringify(D));
+const save=()=>{localStorage.setItem("rec",JSON.stringify(D));if(window.Nube)Nube.cambio()};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/\s+/g,"")))));
 function ahora(){return new Date()}
@@ -67,12 +68,13 @@ function abrirWAoPend(t){const u=waUrl(t);let w=null;try{w=window.open(u,"_blank
 if(!w){D.pend=u;save();render()}else{D.pend=null;save();render()}}
 function abrirPend(){if(!D.pend)return;const u=D.pend;D.pend=null;save();window.open(u,"_blank");render()}
 async function salir(){if(D.salida&&!confirm("Ya registraste la salida a las "+hm(D.salida)+". ¿Registrarla de nuevo ahora?"))return;
-const p=await obtenerPos();D.salida=Date.now();if(!p.err)D.salidaPos=p;save();
+const p=await obtenerPos();D.salida=Date.now();D.locT=D.salida;if(!p.err)D.salidaPos=p;save();
 let t="🚐 VAN "+D.vanSel+" - "+(D.opNombre||"operador")+" SALIÓ a las "+hm(D.salida)+"\n";
 if(p.err){t+="(sin ubicación: "+p.err+")";alert(p.err+" Registré la salida y mando el mensaje sin ubicación.")}
 else t+="📍 "+mapsUrl(p)+(p.acc?"\n(precisión aprox. "+p.acc+" m)":"");
 abrirWAoPend(t)}
 async function enviarUbicacion(){const p=await obtenerPos();if(p.err){alert(p.err);return}
+D.salidaPos=p;D.locT=Date.now();save();
 abrirWAoPend("📍 VAN "+D.vanSel+" - "+(D.opNombre||"operador")+" · ubicación "+hm(Date.now())+"\n"+mapsUrl(p)+(p.acc?"\n(precisión aprox. "+p.acc+" m)":""))}
 const DBP=()=>new Promise((res,rej)=>{const r=indexedDB.open("recogidas",1);r.onupgradeneeded=()=>r.result.createObjectStore("fotos");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function idb(mode,fn){const db=await DBP();return new Promise((res,rej)=>{const tx=db.transaction("fotos",mode);const rq=fn(tx.objectStore("fotos"));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error)})}
@@ -226,7 +228,7 @@ stops(v.cl).forEach((p,i)=>{m1+=`${i+1}) ${p.hora} ${p.hotel} - ${p.cl.map(c=>c.
 const ds=dests(v.cl),hayC=ds.some(x=>x.coz);
 m1+="\nAL TERMINAR DE RECOGER:\n"+ds.map((x,i)=>`${i+1}) ${x.p} — ${x.coz?"bajan los de Cozumel":(hayC?"bajan los demás":"bajan todos")}.`).join("\n");
 const pl={van:id,op,rid:String(Date.now()),puntos:D.puntos,clientes:v.cl.map(c=>({tour:c.tour,nombre:c.nombre,pax:c.pax,hotel:c.hotel,hab:c.hab,hora:c.hora,min:c.min}))};
-D.asign[id]={op,t:Date.now(),tEnv:null,conf:null,esperas:0,prev:prev||""};
+D.asign[id]={op,t:Date.now(),tEnv:null,conf:null,esperas:0,prev:prev||"",rid:pl.rid};
 D.envios[id]={van:id,op,m1,m2:"RUTA#"+enc(pl)+"#",s1:false,s2:false};save();render()}
 function asignar(){const id=+document.getElementById("vn").value,op=document.getElementById("op").value;
 const a=D.asign[id];if(a&&!confirm("La van "+id+" ya está asignada a "+a.op+". ¿Preparar de nuevo para "+op+"?"))return;prepararEnvio(id,op,a?a.op:"")}
@@ -261,7 +263,7 @@ if(!m){alert("No encontré el código de la ruta. Copia el mensaje que empieza c
 let p;try{p=dec(m[1])}catch(e){alert("El código está incompleto. Copia el mensaje completo.");return}
 if(act().length&&!confirm("Esto reemplaza la ruta guardada en este teléfono. ¿Continuar?"))return;
 D.clientes=p.clientes.map(c=>({...c,van:p.van,zona:"",est:"P",foto:"",canc:false,motivo:""}));D.puntos=p.puntos;D.vanSel=p.van;D.opNombre=p.op;D.rutaId=String(p.rid||Date.now());
-D.asign={};D.envios={};D.bajaron={};D.reportes={};D.sueltas=[];D.unidades=0;D.confOp=null;D.rep=0;D.avis={};D.salida=null;D.salidaPos=null;D.pend=null;save();render()}
+D.asign={};D.envios={};D.bajaron={};D.reportes={};D.sueltas=[];D.unidades=0;D.confOp=null;D.rep=0;D.avis={};D.salida=null;D.salidaPos=null;D.locT=null;D.pend=null;save();render()}
 function pendRep(){return act().filter(c=>c.t&&c.t>D.rep).length+Object.values(D.bajaron).filter(b=>b.t>D.rep).length}
 function reportar(){const van=D.vanSel,cl=act().filter(c=>c.van==van);const E={A:"Abordaron",N:"No estaban",S:"No show",P:"Pendientes"};
 let msg="REPORTE VAN "+van+" - "+(D.opNombre||"operador")+" ("+hm(Date.now())+")\n";
@@ -297,6 +299,9 @@ function guardar(){save();alert("Cambios guardados")}
 function ctr(l,k,min){return `<div class="card"><div>${l}</div><div class="row"><button class="b n pm" onclick="adj('${k}',-1,${min||1})">−</button><div class="big">${D.ajustes[k]}</div><button class="b pm" onclick="adj('${k}',1)">+</button></div></div>`}
 function destOf(van,cl){return dests(cl).map((x,i)=>{const b=D.bajaron[van+"|"+x.p];return `🏁 ${i+1}) ${x.p} (${x.t.join(", ")}) ${b?`<span class="ok">✔ bajaron ${b.pax} pax · ${hm(b.t)}</span>`:`<small>pendiente</small>`}`}).join("<br>")}
 const opOpts=sel=>D.ops.filter(o=>o.n).map(o=>`<option ${o.n==sel?"selected":""}>${o.n}</option>`).join("");
+function nubeCard(){const n=window.Nube;if(!n)return"";
+if(n.user)return `<div class="card"><b>☁ Nube</b> <span id="nubeEst">${n.txt()}</span><br><small>Cuenta: ${n.user.email}</small><button class="b n" onclick="Nube.logout()">Cerrar sesión</button>${D.opNombre?"":`<a class="b" href="panel.html" target="_blank">📊 ABRIR PANEL DE MONITOREO</a>`}</div>`;
+return `<div class="card"><b>☁ Nube (opcional)</b><br><small>Inicia sesión para que la oficina vea tu avance. Sin sesión todo sigue funcionando igual.</small><input id="nbE" type="email" placeholder="Correo" autocomplete="username"><input id="nbP" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="b" onclick="Nube.login()">ENTRAR</button><small id="nubeEst">${n.txt()}</small></div>`}
 function confBlock(id){const a=D.asign[id];if(!a)return"";const e=estConf(id);
 if(e.s=="ok")return `<div class="ok">✅ Confirmada por ${a.op} a las ${hm(a.conf)}${a.manual?" (marcada a mano)":""}</div>`;
 if(e.s=="falta")return `<div class="warn">📨 Asignada a ${a.op}: falta enviar los dos mensajes</div>`;
@@ -314,7 +319,7 @@ return `<div class="card"><b>Enviar a ${e.op} · Van ${id}</b>${D.asign[id]&&D.a
 <div class="row"><button class="b g" onclick="abrirWA(${id},2)">ENVIAR POR WHATSAPP</button><button class="b n" onclick="copiar(${id},2)">${e.c2?"✔ Copiado":"COPIAR"}</button></div></div>
 <small>Los ${D.ajustes.espera} min de confirmación empiezan cuando se envían o copian los dos mensajes.</small><button class="b n" onclick="cerrarEnvio(${id})">Cerrar</button></div>`}).join("")}
 function render(){document.querySelectorAll("nav button").forEach((b,i)=>b.className=i==D.tab?"on":"");const m=document.getElementById("m");
-if(D.tab==0){let h=`<div class="card"><b>Pegar lista de WhatsApp</b><textarea id="ta" rows="6" placeholder="Pega aquí..."></textarea><button class="b" onclick="pegar()">PEGAR LISTA DE WHATSAPP</button><button class="b n" onclick="document.getElementById('ta').value=SAMPLE">Cargar ejemplo</button></div>`;
+if(D.tab==0){let h=nubeCard()+`<div class="card"><b>Pegar lista de WhatsApp</b><textarea id="ta" rows="6" placeholder="Pega aquí..."></textarea><button class="b" onclick="pegar()">PEGAR LISTA DE WHATSAPP</button><button class="b n" onclick="document.getElementById('ta').value=SAMPLE">Cargar ejemplo</button></div>`;
 if(D.clientes.length){const V=vlist(),A=act(),tot=A.reduce((s,c)=>s+c.pax,0),C=D.clientes.map((c,i)=>({c,i})).filter(x=>x.c.canc),nb=A.filter(bad).length,DU=dups();
 const nconf=V.filter(v=>estConf(v.id).s=="ok").length,nauto=C.filter(x=>/^Mensaje de la oficina/.test(x.c.motivo||"")).length;
 h+=`<div class="card"><b>${A.length} clientes · ${tot} pax · ${V.length} vans</b> <small>(como las armó la oficina)</small>${D.unidades>0&&D.unidades!=V.length?`<br><span class="warn">⚠ La oficina dijo ${D.unidades} unidades y la lista trae ${V.length} grupos</span>`:""}${nb?`<br><span class="warn">⚠ ${nb} cliente(s) con datos incompletos (en amarillo)</span>`:""}${nauto?`<br><span class="warn">⚠ ${nauto} cliente(s) cancelado(s) por mensajes de la lista: revisa en Cancelados</span>`:""}<br>Rutas confirmadas: <b>${nconf} / ${V.length}</b></div>`;
@@ -332,7 +337,7 @@ h+=`<div class="card"><b>Asignar</b><br>Van<select id="vn">${V.map(v=>`<option v
 <div class="card"><b>Recibir reporte del operador</b><textarea id="ri" rows="3" placeholder="Pega aquí el mensaje REPORTE..."></textarea><button class="b" onclick="importarRep()">APLICAR REPORTE</button></div>`}
 m.innerHTML=h}
 else if(D.tab==1){const V=vlist();const on=navigator.onLine;
-let h=`<div class="net ${on?"on1":"off1"}">${on?"📶 Con internet":"✈ Sin internet · todo se guarda en el teléfono"}</div>`;
+let h=`<div class="net ${on?"on1":"off1"}">${on?"📶 Con internet":"✈ Sin internet · todo se guarda en el teléfono"}</div>`+nubeCard();
 if(!V.length)h+=`<div class="card"><b>Cargar ruta</b><br><small>Copia el mensaje que empieza con RUTA# y pégalo aquí. Después funciona sin internet.</small><textarea id="rt" rows="5" placeholder="Pega aquí el mensaje RUTA#..."></textarea><button class="b g" onclick="cargarRuta()">CARGAR RUTA</button></div>`;
 else{const cl=D.clientes.map((c,i)=>({c,i})).filter(x=>x.c.van==D.vanSel&&!x.c.canc);
 const late=lateList();

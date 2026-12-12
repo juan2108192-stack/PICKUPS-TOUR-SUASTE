@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel de oficina · Recogidas</title>
+<meta name="theme-color" content="#0b5cad"><link rel="icon" href="icons/icon-192.png">
+<script src="firebase-config.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:#eef3f8;color:#10243a;font-size:15px}
+header{background:#0b5cad;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}.sp{flex:1}.reloj{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.live{font-size:13px;color:#cfe3f7}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5cf08c;margin-right:6px;animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}
+.wrap{max-width:1280px;margin:auto;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px #0002}.kpi b{display:block;font-size:28px}.kpi small{color:#456}
+.kpi.al{background:#ffe4e0;border:2px solid #c62828}.kpi.al b{color:#c62828}
+.main{display:grid;grid-template-columns:340px 1fr;gap:14px;margin-top:14px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+.panel{background:#fff;border-radius:12px;box-shadow:0 1px 3px #0002;padding:12px;min-width:0}.panel h2{margin:0 0 8px;font-size:17px}
+.al-i{border-left:6px solid #e8890c;background:#fff6e8;border-radius:8px;padding:8px 10px;margin:8px 0}.al-i.r{border-color:#c62828;background:#ffeceb}
+.al-i b{display:block}.al-i small{color:#456}.acc{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.bt{display:inline-block;font:inherit;border:0;border-radius:8px;padding:7px 12px;font-weight:700;color:#fff;background:#0b5cad;cursor:pointer;text-decoration:none}
+.bt.g{background:#1a8f4c}.bt.n{background:#6b7b8c}
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}.tools select{font:inherit;padding:6px;border-radius:8px;border:2px solid #0b5cad}
+.tools button{background:#fff;color:#0b5cad;border:2px solid #0b5cad}.tools button.on{background:#0b5cad;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px}
+.van{background:#fff;border-radius:12px;box-shadow:0 1px 3px #0002;padding:14px;border-top:6px solid #6b7b8c;min-width:0}
+.van.ok{border-color:#1a8f4c}.van.warn{border-color:#e8890c}.van.bad{border-color:#c62828}
+.vh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.vh h3{margin:0;font-size:19px}.vh small{color:#456}
+.chip{display:inline-block;padding:3px 10px;border-radius:20px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.c-g{background:#1a8f4c}.c-o{background:#e8890c}.c-r{background:#c62828}
+.bar{height:12px;background:#dde6ee;border-radius:8px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:#1a8f4c}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px}
+.ok1{color:#1a8f4c;font-weight:700}.w1{color:#e8890c;font-weight:700}.r1{color:#c62828;font-weight:700}
+.stop{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:7px 0;border-top:1px solid #e3eaf1}
+.stop .h{font-weight:700;font-variant-numeric:tabular-nums}.stop .t{font-size:14px;color:#456}
+.p{display:inline-block;margin:2px 4px 0 0;padding:2px 8px;border-radius:12px;font-size:13px;background:#eef3f8}
+.p.A{background:#d6f5e0;color:#146c37}.p.N{background:#ffe0b2;color:#8a4b00}.p.S{background:#ffd0cc;color:#a01c14}.p.late{box-shadow:0 0 0 2px #e8890c}.p.late2{box-shadow:0 0 0 2px #c62828}
+.dest{margin-top:8px;padding-top:8px;border-top:2px dashed #cdd8e3;font-size:14px}.btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.login{max-width:380px;margin:60px auto;background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 8px #0003}
+.login input{width:100%;font-size:17px;padding:10px;border:2px solid #9ab;border-radius:8px;margin:6px 0}.login .bt{width:100%;padding:12px;font-size:17px}
+.msg{color:#c62828;font-weight:700;margin-top:8px}.foot{color:#456;font-size:13px;margin:16px 0}.vacio{background:#fff;border-radius:12px;padding:24px;text-align:center;color:#456}
+</style></head><body>
+<header><h1>🚐 Panel de oficina · Recogidas</h1><span class="sp"></span><span class="live" id="live"></span><span class="reloj" id="reloj"></span><button class="bt n" id="salir" style="display:none" onclick="salir()">Salir</button></header>
+<div id="app"></div>
+<script type="module">
+const B="https://www.gstatic.com/firebasejs/"+(window.FB_VER||"13.4.0")+"/";
+let A,AU,FS;try{A=await import(B+"firebase-app.js");AU=await import(B+"firebase-auth.js");FS=await import(B+"firebase-firestore.js")}catch(e){document.getElementById("app").innerHTML='<div class="login"><h2 style="margin-top:0">Sin conexión</h2><p>El panel necesita internet. Revisa la conexión y recarga la página.</p></div>';throw e}
+const app=A.initializeApp(window.FB_CONFIG),auth=AU.getAuth(app);let db;
+try{db=FS.initializeFirestore(app,{localCache:FS.persistentLocalCache()})}catch(e){db=FS.getFirestore(app)}
+const LIM={r1:10,r2:20,cap:14};
+let asigs=[],rutas=[],unsub=[],ventana=10,filt=0,ultSnap=0,errMsg="",ok=false;
+const $=id=>document.getElementById(id);
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function loginView(msg){$("app").innerHTML=`<div class="login"><h2 style="margin-top:0">Panel de oficina</h2><small>Entra con la cuenta de oficina.</small><input id="e" type="email" placeholder="Correo" autocomplete="username"><input id="p" type="password" placeholder="Contraseña" autocomplete="current-password"><button class="bt" onclick="entrar()">ENTRAR</button><div class="msg">${msg||""}</div></div>`;$("salir").style.display="none"}
+window.entrar=async()=>{try{await AU.signInWithEmailAndPassword(auth,$("e").value.trim(),$("p").value)}catch(x){loginView(x&&x.code=="auth/network-request-failed"?"Sin internet.":"Correo o contraseña incorrectos.")}};
+window.salir=()=>AU.signOut(auth);
+window.filtro=i=>{filt=i;draw()};
+window.ventanaSel=v=>{ventana=+v;suscribir()};
+function suscribir(){unsub.forEach(f=>f());unsub=[];asigs=[];rutas=[];errMsg="";
+const cut=Date.now()-ventana*3600000;
+const err=e=>{errMsg=e&&e.code=="permission-denied"?"Esta cuenta no tiene permiso de oficina.":"Error de conexión ("+((e&&e.code)||"")+")";draw()};
+const mk=(col,arr)=>FS.onSnapshot(FS.query(FS.collection(db,col),FS.where("upd",">",cut)),s=>{arr.length=0;s.forEach(d=>arr.push({id:d.id,...d.data()}));ultSnap=Date.now();errMsg="";draw()},err);
+unsub.push(mk("asignaciones",asigs),mk("rutas",rutas));draw()}
+AU.onAuthStateChanged(auth,async u=>{
+if(!u){ok=false;unsub.forEach(f=>f());unsub=[];loginView();return}
+try{const r=await FS.getDoc(FS.doc(db,"usuarios",u.uid));if(!r.exists()||r.data().rol!="oficina"){ok=false;await AU.signOut(auth);loginView("Esta cuenta no es de oficina.");return}}
+catch(e){loginView("No pude comprobar la cuenta ("+((e&&e.code)||"error")+").");return}
+ok=true;$("salir").style.display="";suscribir()});
+function modelo(){const by={};
+asigs.forEach(a=>{const x=by[a.van]||(by[a.van]={});if(!x.A||a.t>x.A.t)x.A=a});
+rutas.forEach(r=>{const x=by[r.van]||(by[r.van]={});if(x.A){if(r.rid===x.A.rid)x.R=r}else if(!x.R||r.upd>x.R.upd)x.R=r});
+return Object.entries(by).map(([van,{A,R}])=>{const cl=(R?R.clientes:(A?A.clientes.map(c=>({...c,est:"P"})):[])).filter(c=>!c.canc);
+const v={van:+van,op:(R&&R.op)||(A&&A.op)||"?",tel:A?A.tel:"",conf:(R&&R.confOp)||(A&&A.conf)||0,enviada:A?A.tEnv:0,espera:A?A.espera||30:30,
+salio:R?R.salida:0,loc:R?R.loc:null,upd:R?R.upd:0,cl,bajaron:R?R.bajaron||[]:[],hayR:!!R,hayA:!!A};
+const hayCoz=cl.some(c=>c.coz&&(c.est=="A"||c.est=="P"));
+v.dest=((R&&R.dest)||(A&&A.dest)||[]).filter(d=>!d.coz||hayCoz);
+return v}).sort((a,b)=>a.van-b.van)}
+function calc(v){const act=v.cl,A=act.filter(c=>c.est=="A"),P=act.filter(c=>c.est=="P"),pax=act.reduce((s,c)=>s+c.pax,0),paxA=A.reduce((s,c)=>s+c.pax,0);
+const late=P.filter(c=>c.min>=0).map(c=>({...c,m:nowM()-c.min})).filter(c=>c.m>=LIM.r1&&c.m<=240);
+const ev=act.filter(c=>c.est=="N"||c.est=="S"),sinVid=ev.filter(c=>!c.vidOk).length,sinFoto=A.filter(c=>!c.fotoOk).length;
+const venc=!v.conf&&v.enviada&&(Date.now()-v.enviada)>=v.espera*60000;
+const baj=d=>v.bajaron.some(b=>b.p==d.p);let est,cls;
+if(!v.conf){est=venc?"SIN CONFIRMAR":v.enviada?"Esperando confirmación":v.hayA&&!v.hayR?"Asignada · falta enviar":"Ruta cargada · sin confirmar";cls=venc?"bad":"warn"}
+else if(!v.salio){est="Confirmada · sin salir";cls="warn"}
+else if(P.length){est="En recogida";cls=late.length?"warn":"ok"}
+else{const done=v.dest.length&&v.dest.every(baj);est=done?"Terminada":"Rumbo a destino";cls="ok"}
+return{A,P,pax,paxA,late,ev,sinVid,sinFoto,venc,est,cls,baj}}
+function alertas(M,C){const L=[];M.forEach((v,i)=>{const c=C[i];
+if(c.venc)L.push({lv:"r",v,t:"Van "+v.van+" · "+v.op+" no confirmó la ruta",s:"Enviada a las "+hm(v.enviada)+" · van "+Math.floor((Date.now()-v.enviada)/60000)+" min (límite "+v.espera+")",tel:1});
+c.late.forEach(x=>L.push({lv:x.m>=LIM.r2?"r":"o",v,t:"Van "+v.van+" · "+x.nombre+" +"+x.m+" min",s:x.hotel+" · hora "+x.hora+" · aún pendiente",tel:1}));
+if(c.sinVid>0)L.push({lv:"o",v,t:"Van "+v.van+" · falta "+c.sinVid+" video de evidencia",s:"No está / no show sin video",tel:1});
+if(c.sinFoto>0)L.push({lv:"o",v,t:"Van "+v.van+" · faltan "+c.sinFoto+" foto(s) de cupón",s:"Con foto "+(c.A.length-c.sinFoto)+" de "+c.A.length,tel:0});
+if(c.pax>LIM.cap)L.push({lv:"r",v,t:"Van "+v.van+" pasa de "+LIM.cap+" pax",s:c.pax+" pax",tel:0})});
+return L.sort((a,b)=>(a.lv=="r"?0:1)-(b.lv=="r"?0:1))}
+const llam=v=>v.tel?`<a class="bt g" href="tel:${v.tel.replace(/[^+\d]/g,"")}">📞 LLAMAR</a>`:`<span class="bt n" title="Agrega el teléfono en Ajustes de la app de Oficina">📞 sin teléfono</span>`;
+function draw(){if(!ok)return;const M=modelo(),C=M.map(calc),AL=alertas(M,C);
+const totPax=C.reduce((s,c)=>s+c.pax,0),rec=C.reduce((s,c)=>s+c.paxA,0);
+$("app").innerHTML=`<div class="wrap"><div class="kpis"><div class="kpi"><b>${M.length}</b><small>Vans</small></div><div class="kpi"><b>${M.filter(v=>v.conf).length}/${M.length}</b><small>Rutas confirmadas</small></div><div class="kpi"><b>${M.filter(v=>v.salio).length}/${M.length}</b><small>Ya salieron</small></div><div class="kpi"><b>${rec}/${totPax}</b><small>Pax recogidos</small></div><div class="kpi ${AL.length?"al":""}"><b>${AL.length}</b><small>Alertas activas</small></div></div>
+${errMsg?`<p class="msg">${errMsg}</p>`:""}
+<div class="main"><aside class="panel"><h2>⚠ Requiere atención</h2>${AL.length?AL.map(a=>`<div class="al-i ${a.lv}"><b>${a.t}</b><small>${a.s}</small>${a.tel?`<div class="acc">${llam(a.v)}</div>`:""}</div>`).join("")+`<small>Esperar o reasignar se hace en la app de Oficina.</small>`:"<p>Sin alertas. Todo en orden ✅</p>"}</aside>
+<section><div class="tools"><button class="bt ${filt?"":"on"}" onclick="filtro(0)">Todas</button><button class="bt ${filt?"on":""}" onclick="filtro(1)">Con alertas</button><span class="sp"></span><label>Mostrar últimas <select onchange="ventanaSel(this.value)">${[6,10,24].map(h=>`<option value="${h}" ${h==ventana?"selected":""}>${h} h</option>`).join("")}</select></label></div>
+<div class="grid">${M.length?M.map((v,i)=>{const c=C[i];if(filt&&!AL.some(a=>a.v==v))return"";const rp=c.pax?Math.round(c.paxA/c.pax*100):0;
+const chip=c.cls=="ok"?"c-g":c.cls=="warn"?"c-o":"c-r";
+const paradas={};v.cl.forEach(x=>{const k=x.hora+"|"+x.hotel;(paradas[k]=paradas[k]||{h:x.hora,min:x.min,hotel:x.hotel,cl:[]}).cl.push(x)});
+return `<div class="van ${c.cls}"><div class="vh"><div><h3>Van ${v.van} · ${v.op}</h3><small>${v.tel?"📞 "+v.tel+" · solo oficina":""}</small></div><span class="chip ${chip}">${c.est}</span></div>
+<div class="bar"><i style="width:${rp}%"></i></div><small><b>${c.paxA}</b> de ${c.pax} pax recogidos (${rp}%) · cupo ${c.pax}/${LIM.cap}</small>
+<div class="meta"><span>${v.conf?`<span class="ok1">✅ Confirmó ${hm(v.conf)}</span>`:`<span class="r1">⛔ Sin confirmar</span>`}</span><span>${v.salio?"🚐 Salió "+hm(v.salio):"🚐 No ha salido"}</span>
+<span>${v.loc?`📍 ${hm(v.loc.t)} · <a href="https://www.google.com/maps?q=${v.loc.lat},${v.loc.lng}" target="_blank" style="text-decoration:underline">ver en Maps</a>`:"📍 sin ubicación"}</span>
+${c.A.length?`<span class="${c.sinFoto?"w1":"ok1"}">📷 ${c.A.length-c.sinFoto}/${c.A.length}</span>`:""}${c.ev.length?`<span class="${c.sinVid?"w1":"ok1"}">🎥 ${c.ev.length-c.sinVid}/${c.ev.length}</span>`:""}
+<span style="color:#456">${v.upd?"Dato de las "+hm(v.upd):"Sin datos del operador"}</span></div>
+${Object.values(paradas).sort((a,b)=>a.min-b.min).map(p=>`<div class="stop"><div class="h">${p.h}</div><div><b>${p.hotel}</b><div class="t">${p.cl.map(x=>{const m=x.est=="P"&&x.min>=0?nowM()-x.min:0;const l=x.est=="P"&&m>=LIM.r2&&m<=240?" late2":x.est=="P"&&m>=LIM.r1&&m<=240?" late":"";const ic={A:"✔",N:"⚠",S:"✖",P:"⏳"}[x.est]||"⏳";return `<span class="p ${x.est}${l}">${ic} ${x.nombre} (${x.pax})${x.coz?" · Cozumel":""}${l?" · +"+m+" min":""}</span>`}).join("")}</div></div></div>`).join("")}
+${v.dest.length?`<div class="dest"><b>Al terminar:</b> ${v.dest.map((d,k)=>`${k+1}) ${d.p}${c.baj(d)?" ✔":""}`).join(" → ")}</div>`:""}
+<div class="btns">${llam(v)}</div></div>`}).join(""):`<div class="vacio">Todavía no hay rutas asignadas o cargadas en las últimas ${ventana} h.<br><small>Cuando la oficina asigne vans o un operador cargue su ruta con la sesión iniciada, aparecerán aquí.</small></div>`}</div></section></div>
+<p class="foot">Datos en tiempo real desde la nube. Los teléfonos de clientes no se guardan ni se muestran. Los teléfonos de operadores salen de la app de Oficina.</p></div>`}
+setInterval(()=>{const d=new Date();$("reloj").textContent=hm(d)+":"+String(d.getSeconds()).padStart(2,"0");$("live").innerHTML=ok?`<span class="dot"></span>${ultSnap?"Conectado · cambio recibido "+hm(ultSnap):"Conectando…"}`:""},1000);
+setInterval(()=>{if(ok)draw()},20000);
+</script></body></html>
