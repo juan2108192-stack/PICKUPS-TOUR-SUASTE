@@ -61,7 +61,7 @@ const mk=(col,arr)=>FS.onSnapshot(FS.query(FS.collection(db,col),FS.where("upd",
 unsub.push(mk("asignaciones",asigs),mk("rutas",rutas));draw()}
 AU.onAuthStateChanged(auth,async u=>{
 if(!u){ok=false;unsub.forEach(f=>f());unsub=[];loginView();return}
-try{const r=await FS.getDoc(FS.doc(db,"usuarios",u.uid));if(!r.exists()||r.data().rol!="oficina"){ok=false;await AU.signOut(auth);loginView("Esta cuenta no es de oficina.");return}}
+try{const r=await FS.getDoc(FS.doc(db,"usuarios",u.uid));if(!r.exists()||r.data().rol!="oficina"){ok=false;const _u=u.uid,_e=r.exists(),_r=_e?JSON.stringify(r.data().rol):"";await AU.signOut(auth);loginView("Esta cuenta no es de oficina. UID: "+_u+" | documento: "+(_e?"existe":"NO existe")+" | rol: "+_r);return}}
 catch(e){loginView("No pude comprobar la cuenta ("+((e&&e.code)||"error")+").");return}
 ok=true;$("salir").style.display="";suscribir()});
 function modelo(){const by={};
