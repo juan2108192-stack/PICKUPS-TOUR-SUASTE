@@ -1,0 +1,9 @@
+window.FB_CONFIG={
+  apiKey:"AIzaSyDt24r-UFQSipKIiJKRPTfaX_uz1MWDhAM",
+  authDomain:"pickups-tour-suaste-playa.firebaseapp.com",
+  projectId:"pickups-tour-suaste-playa",
+  storageBucket:"pickups-tour-suaste-playa.firebasestorage.app",
+  messagingSenderId:"15621463865",
+  appId:"1:15621463865:web:fe9f077f8c13068f0252e8"
+};
+window.FB_VER="13.4.0";

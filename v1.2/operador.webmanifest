@@ -1,0 +1,26 @@
+{
+ "id": "./operador.html",
+ "name": "Operador · Recogidas",
+ "short_name": "Operador",
+ "lang": "es",
+ "start_url": "./operador.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#eef3f8",
+ "theme_color": "#0b5cad",
+ "icons": [
+  {
+   "src": "icons/operador-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/operador-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

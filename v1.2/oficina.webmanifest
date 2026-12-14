@@ -1,0 +1,26 @@
+{
+ "id": "./oficina.html",
+ "name": "Oficina · Recogidas",
+ "short_name": "Oficina",
+ "lang": "es",
+ "start_url": "./oficina.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#eef3f8",
+ "theme_color": "#0b5cad",
+ "icons": [
+  {
+   "src": "icons/oficina-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/oficina-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
